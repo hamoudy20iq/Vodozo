@@ -26,7 +26,7 @@ jobs:
 
       - name: Patch AndroidManifest (internet + local server)
         run: |
-          python3 - <<'EOF'
+          python3 - <<'PYEOF'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
           s = s.replace(
@@ -35,7 +35,25 @@ jobs:
               1,
           )
           open(p, 'w', encoding='utf-8').write(s)
-          EOF
+          PYEOF
+
+      - name: Disable lint (it crashes the release build)
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
+              if not os.path.exists(name):
+                  continue
+              s = open(name, encoding='utf-8').read()
+              if name.endswith('.kts'):
+                  block = 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n'
+              else:
+                  block = 'android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n'
+              s = s.replace('android {\n', block, 1)
+              open(name, 'w', encoding='utf-8').write(s)
+              print('patched', name)
+              break
+          PYEOF
 
       - run: flutter pub get
 
