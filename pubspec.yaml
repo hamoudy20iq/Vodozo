@@ -1,0 +1,25 @@
+name: vodozo
+description: Vodozo - تحميل الفيديو والصوت وتصفح المواقع
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.7.0
+  youtube_explode_dart: ^2.3.0
+  dio: ^5.4.0
+  path_provider: ^2.1.0
+  url_launcher: ^6.2.0
+  open_filex: ^4.4.0
+  video_player: ^2.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
