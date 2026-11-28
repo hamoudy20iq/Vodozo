@@ -21,33 +21,38 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate config from config/ files
+        run: python3 tools/gen_config.py
+
       - name: Generate Android project files
         run: flutter create . --platforms=android --project-name vodozo --org com.vodozo
 
-      - name: Patch AndroidManifest (internet + local server)
+      - name: Patch AndroidManifest (internet)
         run: |
           python3 - <<'PYEOF'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
           s = s.replace(
               '<application',
-              '<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"',
+              '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
               1,
           )
           open(p, 'w', encoding='utf-8').write(s)
           PYEOF
 
-      - name: Disable lint (it crashes the release build)
+      - name: Patch Gradle (minSdk 24, disable lint)
         run: |
           python3 - <<'PYEOF'
-          import os
+          import os, re
           for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
               if not os.path.exists(name):
                   continue
               s = open(name, encoding='utf-8').read()
               if name.endswith('.kts'):
+                  s = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', s)
                   block = 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n'
               else:
+                  s = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', s)
                   block = 'android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n'
               s = s.replace('android {\n', block, 1)
               open(name, 'w', encoding='utf-8').write(s)
